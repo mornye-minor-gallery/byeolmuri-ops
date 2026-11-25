@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.state/
+.env
+
+frontend/node_modules/
+site/ops/dashboard/

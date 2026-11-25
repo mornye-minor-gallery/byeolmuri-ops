@@ -1,0 +1,51 @@
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+.dashboard-metric {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+  background: var(--panel);
+}
+a.dashboard-metric:hover {
+  border-color: var(--line-strong);
+  background: var(--bg-elev);
+}
+.dashboard-value {
+  color: var(--text);
+  font-size: clamp(1.35rem, 2.2vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.dashboard-data table { width: 100%; }
+.dashboard-data th { white-space: nowrap; }
+.dashboard-data td { overflow-wrap: anywhere; }
+.dashboard-data tbody a { font-weight: 650; }
+.dashboard-data tbody small { display: block; padding-top: .2rem; }
+.dashboard-data .table-wrap { overflow-x: auto; }
+.dashboard-services > * + * { border-top: 1px solid var(--line); }
+.dashboard-services a:hover { background: var(--bg-elev); }
+.dashboard-legend { color: var(--muted); font-size: .82rem; }
+.dashboard-status .dot { width: .48rem; height: .48rem; display: inline-block; border-radius: 100%; background: currentColor; }
+
+@media (max-width: 640px) {
+  .dashboard-data thead { display: none; }
+  .dashboard-data table, .dashboard-data tbody { display: block; }
+  .dashboard-data tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .35rem 1rem;
+    padding: .8rem 1rem;
+  }
+  .dashboard-data tr + tr { border-top: 1px solid var(--line); }
+  .dashboard-data tbody td { display: block; border: 0; padding: 0; }
+  .dashboard-data tbody td:first-child { grid-column: 1 / -1; }
+  .dashboard-data td[data-label]::before {
+    content: attr(data-label) " ";
+    display: block;
+    font-size: .74rem;
+    color: var(--muted);
+  }
+}
