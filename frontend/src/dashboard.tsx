@@ -1,5 +1,4 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { createRoot } from 'react-dom/client';
 import type { Build, DashboardIO, Health, Incident, Observations, OpsData } from './model';
 import './dashboard.css';
 
@@ -8,15 +7,14 @@ const latestCrashes = '#/crashes/latest';
 const unlinkedCrashes = '#/crashes/latest-unlinked';
 const displayNumber = new Intl.NumberFormat('ko-KR');
 
-function Metric({ label, value, detail, href }: {
-  label: string; value: ReactNode; detail: ReactNode; href?: string;
+function Metric({ label, value, href }: {
+  label: string; value: ReactNode; href?: string;
 }) {
   const Tag = href ? 'a' : 'div';
   return (
-    <Tag href={href} className="dashboard-metric grid content-start gap-2 px-4 py-4 text-center no-underline sm:px-5 sm:py-5">
-      <span className="muted text-sm font-semibold">{label}</span>
-      <strong className="dashboard-value tabular-nums">{value}</strong>
-      <span className="dashboard-legend">{detail}</span>
+    <Tag href={href} className="dashboard-metric flex flex-col justify-between gap-1 p-4 no-underline sm:p-5">
+      <span className="dashboard-label text-xs font-semibold">{label}</span>
+      <strong className="dashboard-value text-2xl leading-tight font-semibold tracking-tight tabular-nums lg:text-[32px]">{value}</strong>
     </Tag>
   );
 }
@@ -114,7 +112,7 @@ function observationLabel(observations: Observations | undefined, io: DashboardI
   return observations.incidents ? `Play 관측 구간 ${window}` : `다음 Play 집계 대기 · 마지막 구간 ${window}`;
 }
 
-function Dashboard({ io }: { io: DashboardIO }) {
+export function Dashboard({ io, title, subtitle }: { io: DashboardIO; title: string; subtitle: string }) {
   const [attempt, setAttempt] = useState(0);
   const [ops, setOps] = useState<OpsData | null>(null);
   const [cachedAt, setCachedAt] = useState<number | null>(null);
@@ -127,6 +125,7 @@ function Dashboard({ io }: { io: DashboardIO }) {
     let active = true;
     io.loadOps().then((data) => {
       if (!active) return;
+      io.save(data);
       setOps(data);
       setCachedAt(null);
       setLoading(false);
@@ -164,38 +163,36 @@ function Dashboard({ io }: { io: DashboardIO }) {
     ? 'bad' : health?.status === 'ok' && health.collection_enabled ? 'ok' : health ? 'warn' : 'idle';
 
   return (
-    <div className="grid gap-4" aria-busy={loading}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="dashboard-status grid gap-1">
-          <p role="status" className="flex items-center gap-2 text-sm font-semibold">
+    <div className="grid gap-8" aria-busy={loading}>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="grid gap-2">
+          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+          <p className="muted text-sm">{subtitle}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <p role="status" className="dashboard-status flex items-center gap-2 text-sm font-semibold">
             <span className={'dot tone-' + tone} aria-hidden="true" />{status}
           </p>
-          {opsError && <p className="muted text-sm">{opsError}{cachedAt !== null && ` · 마지막 확인 ${io.date(cachedAt, { full: true })} KST`}</p>}
+          <button type="button" className="btn btn-ghost btn-sm dashboard-refresh" onClick={refresh} disabled={loading}>새로고침</button>
         </div>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={refresh} disabled={loading}>새로고침</button>
-      </div>
+      </header>
       <div className="grid gap-2">
-        <p className="dashboard-legend">
-          {loading && !ops ? 'Play 관측 구간 확인 중' : observationLabel(ops?.observations, io)}
-        </p>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Metric label="크래시 그룹" value={items ? displayNumber.format(items.length) : '—'} detail="Play 오류 그룹" href={items && !opsError ? latestCrashes : undefined} />
-          <Metric label="GitHub 미연결" value={items ? displayNumber.format(items.filter(item => item.github_issue_number === null).length) : '—'} detail="같은 구간의 크래시" href={items && !opsError ? unlinkedCrashes : undefined} />
-          <Metric label="마지막 Play 수집 성공" value={lastPlay ? io.relative(lastPlay) : '—'}
-            detail={lastPlay ? io.date(lastPlay, { full: true }) + ' KST' : '수집 기록 없음'} href="#/collection" />
-          <Metric label="Redis 발행 대기" value={health ? displayNumber.format(health.pending_events) : '—'}
-            detail={health?.pending_events && health.oldest_pending_at ? '가장 오래된 대기 ' + io.relative(health.oldest_pending_at)
-              : health ? 'Redis ' + { ready: '연결됨', unavailable: '연결 실패', unconfigured: '미설정' }[health.redis] : '연결 상태 미확인'} href="#/collection" />
+        {opsError && <p className="muted text-sm">{opsError}{cachedAt !== null && ' · 마지막 확인 ' + io.date(cachedAt, { full: true }) + ' KST'}</p>}
+        <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          <Metric label="크래시 그룹" value={items ? displayNumber.format(items.length) : '—'} href={items && !opsError ? latestCrashes : undefined} />
+          <Metric label="GitHub 미연결" value={items ? displayNumber.format(items.filter(item => item.github_issue_number === null).length) : '—'} href={items && !opsError ? unlinkedCrashes : undefined} />
+          <Metric label="마지막 Play 수집 성공" value={lastPlay ? io.relative(lastPlay) : '—'} href="#/collection" />
+          <Metric label="Redis 발행 대기" value={health ? displayNumber.format(health.pending_events) : '—'} href="#/collection" />
+        </div>
+        <div className="dashboard-legend flex flex-wrap gap-x-4 gap-y-1">
+          <p>{loading && !ops ? 'Play 관측 구간 확인 중' : observationLabel(ops?.observations, io)}</p>
+          {lastPlay && <p>마지막 성공 {io.date(lastPlay, { full: true })} KST</p>}
+          {health && <p>{health.pending_events && health.oldest_pending_at ? '가장 오래된 대기 ' + io.relative(health.oldest_pending_at)
+            : 'Redis ' + { ready: '연결됨', unavailable: '연결 실패', unconfigured: '미설정' }[health.redis]}</p>}
         </div>
       </div>
       <CrashList items={items} navigable={opsError === null} />
       <TeamResources build={build} catalogUnavailable={catalogUnavailable} date={io.date} />
     </div>
   );
-}
-
-export function mountDashboard(container: Element, io: DashboardIO) {
-  const root = createRoot(container);
-  root.render(<Dashboard io={io} />);
-  return () => root.unmount();
 }

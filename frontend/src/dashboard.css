@@ -12,13 +12,8 @@ a.dashboard-metric:hover {
   border-color: var(--line-strong);
   background: var(--bg-elev);
 }
-.dashboard-value {
-  color: var(--text);
-  font-size: clamp(1.35rem, 2.2vw, 2rem);
-  font-weight: 750;
-  letter-spacing: -.025em;
-  overflow-wrap: anywhere;
-}
+.dashboard-label { color: var(--metric-label); }
+.dashboard-value { color: var(--text); overflow-wrap: anywhere; }
 .dashboard-data table { width: 100%; }
 .dashboard-data th { white-space: nowrap; }
 .dashboard-data td { overflow-wrap: anywhere; }
@@ -49,3 +44,5 @@ a.dashboard-metric:hover {
     color: var(--muted);
   }
 }
+
+.dashboard-refresh.btn { border: 0; border-radius: 999px; }

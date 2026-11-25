@@ -83,9 +83,12 @@ def login(browser, google):
 
 def test_dashboard_serves_assets_and_guards_connections(connections):
     browser, _, calls, _ = connections
-    assert browser.get("/ops/").status_code == 200
-    assert "웹훅" in browser.get("/ops/").text
-    assert browser.get("/ops/app.js").status_code == 200
+    page = browser.get("/ops/")
+    assert page.status_code == 200
+    assert "웹훅" in page.text
+    assert 'src="./dashboard/dashboard.js"' in page.text
+    assert browser.get("/ops/theme.js").status_code == 200
+    assert browser.get("/ops/ops.css").status_code == 200
     assert browser.get(API).status_code == 401
     assert (
         browser.put(f"{API}/discord", json={"webhook_url": WEBHOOK}).status_code == 401

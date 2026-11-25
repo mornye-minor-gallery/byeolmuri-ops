@@ -8,7 +8,7 @@ export default defineConfig({
     outDir: '../site/ops/dashboard',
     emptyOutDir: true,
     lib: {
-      entry: 'src/dashboard.tsx',
+      entry: 'src/main.jsx',
       formats: ['es'],
       fileName: () => 'dashboard.js',
       cssFileName: 'dashboard',

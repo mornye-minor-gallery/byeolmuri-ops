@@ -6,7 +6,7 @@ Play 장애를 조회해 SQLite에 저장하고, 새 장애와 집계 변경을 
 
 ## 로컬 검증
 
-Python 3.12와 uv로 서버를 실행한다. React 대시보드는 Node 22.12 이상에서 빌드한다.
+Python 3.12와 uv로 서버를 실행한다. 옵스의 React·Tailwind 화면은 Node 22.12 이상에서 빌드한다.
 
 ```bash
 npm --prefix frontend ci
@@ -14,6 +14,7 @@ npm --prefix frontend run build
 ```
 
 Vite는 `site/ops/dashboard/`에 정적 번들을 생성하고 FastAPI가 같은 출처에서 제공한다. 배포에는 이 번들이 포함된다.
+화면 배치는 oMLX v0.8.3의 [관리자 헤더](https://github.com/jundot/omlx/blob/v0.8.3/apps/omlx-web/omlx_web/templates/dashboard/_navbar.html)와 [상태 카드](https://github.com/jundot/omlx/blob/v0.8.3/apps/omlx-web/omlx_web/templates/dashboard/blocks/_serving_stats.html)를 기준으로 삼는다.
 
 ```bash
 uv sync

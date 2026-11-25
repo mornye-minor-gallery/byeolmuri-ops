@@ -41,6 +41,7 @@ export type OpsData = { health: Health; observations: Observations };
 export type Build = { release: string; created_at: string };
 export type DashboardIO = {
   loadOps: () => Promise<OpsData>;
+  save: (data: OpsData) => void;
   loadBuild: () => Promise<Build | null>;
   cached: () => (OpsData & { at: number }) | null;
   authLost: (error: unknown) => boolean;

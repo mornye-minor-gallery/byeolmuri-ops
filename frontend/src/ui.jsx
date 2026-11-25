@@ -1,23 +1,3 @@
-// DOM and formatting helpers. All server values go through textContent, never innerHTML.
-
-export function h(tag, props = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(props || {})) {
-    if (value === undefined || value === null || value === false) continue;
-    if (key === "class") node.className = value;
-    else if (key === "text") node.textContent = value;
-    else if (key === "dataset") Object.assign(node.dataset, value);
-    else if (key.startsWith("on")) node.addEventListener(key.slice(2).toLowerCase(), value);
-    else if (value === true) node.setAttribute(key, "");
-    else node.setAttribute(key, value);
-  }
-  for (const child of children.flat(Infinity)) {
-    if (child === null || child === undefined || child === false) continue;
-    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
-  }
-  return node;
-}
-
 const ICONS = {
   overview: "M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z",
   crash: "M12 2 1 21h22L12 2zm0 4.5L19.5 19h-15L12 6.5zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z",
@@ -28,33 +8,9 @@ const ICONS = {
   close: "M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z",
   refresh: "M17.7 6.3A8 8 0 1 0 19.9 13h-2.1a6 6 0 1 1-1.5-6.2L13 10h7V3l-2.3 3.3z",
   sun: "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.9 4.9a1 1 0 0 1 1.4 0l1.4 1.4a1 1 0 0 1-1.4 1.4L4.9 6.3a1 1 0 0 1 0-1.4zm11.4 11.4a1 1 0 0 1 1.4 0l1.4 1.4a1 1 0 1 1-1.4 1.4l-1.4-1.4a1 1 0 0 1 0-1.4zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM6.3 17.7a1 1 0 0 1 1.4 1.4l-1.4 1.4a1 1 0 0 1-1.4-1.4l1.4-1.4zM17.7 6.3a1 1 0 0 1 0-1.4l1.4-1.4a1 1 0 1 1 1.4 1.4l-1.4 1.4a1 1 0 0 1-1.4 0z",
+  menu: "M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z",
   moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
 };
-
-export function icon(name, size = 18) {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("width", size);
-  svg.setAttribute("height", size);
-  svg.setAttribute("aria-hidden", "true");
-  svg.classList.add("icon");
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", ICONS[name]);
-  path.setAttribute("fill", "currentColor");
-  svg.append(path);
-  return svg;
-}
-
-// tone: ok | warn | bad | idle | info
-export function badge(text, tone = "idle") {
-  return h("span", { class: "badge badge-" + tone }, h("span", { class: "dot", "aria-hidden": "true" }), text);
-}
-
-export function sourceTag(source) {
-  return source === "live"
-    ? h("span", { class: "source source-live", title: "운영 API 응답" }, "실제 API")
-    : h("span", { class: "source source-mock", title: "미리보기용 합성 데이터" }, "모의 데이터");
-}
 
 const absolute = new Intl.DateTimeFormat("ko-KR", {
   month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul",
@@ -85,13 +41,6 @@ export function relative(value, now = Date.now()) {
   if (seconds < 86400) return Math.floor(seconds / 3600) + "시간 전";
   return Math.floor(seconds / 86400) + "일 전";
 }
-
-export function timeEl(value) {
-  const date = toDate(value);
-  if (!date) return h("span", { class: "muted" }, "—");
-  return h("time", { datetime: date.toISOString(), title: formatTime(value, { full: true }) + " KST" }, relative(value));
-}
-
 export function formatWindow(start, end) {
   if (!start || !end) return "—";
   return formatTime(start) + " – " + formatTime(end) + " KST";
@@ -99,26 +48,35 @@ export function formatWindow(start, end) {
 
 export const number = new Intl.NumberFormat("ko-KR");
 
-export function emptyState(title, body, action) {
-  return h("div", { class: "empty" }, h("p", { class: "empty-title" }, title), body && h("p", {}, body), action);
+export function Icon({ name, size = 18 }) {
+  return <svg className="icon" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+    <path d={ICONS[name]} fill="currentColor" />
+  </svg>;
 }
 
-// Locks the button while the action runs and reports the outcome in `outcome`.
-export async function withLock(button, action) {
-  if (button.disabled) return;
-  const label = button.textContent;
-  button.disabled = true;
-  button.setAttribute("aria-busy", "true");
-  try {
-    return await action();
-  } finally {
-    button.disabled = false;
-    button.removeAttribute("aria-busy");
-    button.textContent = label;
-  }
+export function Badge({ children, tone = "idle" }) {
+  return <span className={"badge badge-" + tone}><span className="dot" aria-hidden="true" />{children}</span>;
 }
 
-export function setStatus(node, text, tone = "idle") {
-  node.className = "inline-status tone-" + tone;
-  node.textContent = text;
+export function MockTag() {
+  return <span className="source source-mock" title="미리보기용 합성 데이터">모의 데이터</span>;
+}
+
+export function Time({ value }) {
+  const date = toDate(value);
+  return date
+    ? <time dateTime={date.toISOString()} title={formatTime(value, { full: true }) + " KST"}>{relative(value)}</time>
+    : <span className="muted">—</span>;
+}
+
+export function Empty({ title, children, action }) {
+  return <div className="empty"><p className="empty-title">{title}</p>{children && <p>{children}</p>}{action}</div>;
+}
+
+export function Loading({ shape = "block" }) {
+  return <div className="loading-block" role="status" aria-label="불러오는 중"><div className={"skeleton " + shape + "-skel"} /></div>;
+}
+
+export function Status({ value }) {
+  return <p className={"inline-status tone-" + (value?.tone || "idle")} role="status">{value?.text}</p>;
 }
