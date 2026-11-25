@@ -1,0 +1,15 @@
+{
+  "errorIssues": [
+    {
+      "name": "apps/com.byeolmuri.app/synthetic-568",
+      "type": "CRASH",
+      "cause": "SIGSEGV",
+      "location": "LiteRtExternalLiteRtBufferContextGetRunOptions",
+      "errorReportCount": "8",
+      "distinctUsers": "6",
+      "lastErrorReportTime": "2026-11-22T10:00:00Z",
+      "issueUri": "https://example.invalid/play/synthetic-568",
+      "lastAppVersion": {"versionCode": "14"}
+    }
+  ]
+}
